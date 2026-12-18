@@ -36,6 +36,8 @@ every record in that file; see the trivia repo). Add `.github/workflows/deploy.y
           - id: d
             uses: actions/deploy-pages@v4
 
+Optional `instructions` in `dataset.json` are sent to MCP clients on connect, so agents know how to query the data without a skill.
+
 Other CI jobs can update `data/` and commit; the cron and push rebuild the site.
 
 Not yet built: Markdown/SQLite dataset types.

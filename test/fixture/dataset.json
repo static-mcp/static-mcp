@@ -1,2 +1,2 @@
-{ "name": "example", "description": "Test fixture", "license": "CC0-1.0", "idField": "id", "shardBy": "topic",
+{ "name": "example", "description": "Test fixture", "instructions": "Use topic names exactly.", "license": "CC0-1.0", "idField": "id", "shardBy": "topic",
   "fields": { "topic": { "type": "string" }, "level": { "type": "string" } } }

@@ -1,6 +1,6 @@
 {
   "name": "@static-mcp/server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read-only MCP server over datasets published as static files (GitHub Pages), plus the build tool that makes them.",
   "license": "MIT",
   "type": "module",

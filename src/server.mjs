@@ -113,7 +113,12 @@ async function handle(msg) {
   const { id, method, params } = msg;
   if (id === undefined) return; // notifications
   try {
-    if (method === "initialize") return send({ id, result: { protocolVersion: params?.protocolVersion ?? "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "static-mcp", version: "0.1.0" } } });
+    if (method === "initialize") {
+      // Dataset-level `instructions` (from dataset.json) are handed to the client so no skill is needed to query well.
+      const instructions = (await manifest().catch(() => ({ datasets: [] }))).datasets
+        .filter((d) => d.instructions).map((d) => `## ${d.name}\n${d.instructions}`).join("\n\n");
+      return send({ id, result: { protocolVersion: params?.protocolVersion ?? "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "static-mcp", version: "0.1.1" }, ...(instructions && { instructions }) } });
+    }
     if (method === "ping") return send({ id, result: {} });
     if (method === "tools/list") return send({ id, result: { tools: Object.entries(tools).map(([name, t]) => ({ name, description: t.description, inputSchema: t.input, annotations: { readOnlyHint: true, openWorldHint: false } })) } });
     if (method === "tools/call") {

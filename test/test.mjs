@@ -15,7 +15,8 @@ let n = 0;
 const rpc = (method, params) => new Promise((res) => { const id = ++n; waiting.set(id, res); p.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n"); });
 const call = async (name, args) => JSON.parse((await rpc("tools/call", { name, arguments: args })).result.content[0].text);
 
-await rpc("initialize", {});
+const init = (await rpc("initialize", {})).result;
+assert.match(init.instructions, /## example\nUse topic names exactly/);
 const tools = (await rpc("tools/list")).result.tools.map((t) => t.name);
 assert.deepEqual(tools.sort(), ["describe_dataset", "get_record", "list_datasets", "query_records"]);
 const a = await call("query_records", { dataset: "example", where: { level: "hard" }, limit: 10, seed: 1 });
