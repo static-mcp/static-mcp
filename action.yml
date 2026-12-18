@@ -1,0 +1,14 @@
+name: Build and deploy static-mcp
+description: Builds a dataset repo into a static-mcp site and deploys it to GitHub Pages.
+inputs:
+  dir: { description: Dataset repo directory, default: "." }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version: 22 }
+    - run: node "${{ github.action_path }}/bin/static-mcp.mjs" build "${{ inputs.dir }}" --out "$RUNNER_TEMP/site"
+      shell: bash
+    - uses: actions/configure-pages@v5
+    - uses: actions/upload-pages-artifact@v3
+      with: { path: "${{ runner.temp }}/site" }

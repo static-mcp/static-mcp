@@ -1,0 +1,30 @@
+// Builds the fixture, then drives the stdio server through a real MCP exchange.
+import { spawn, execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+const root = new URL("..", import.meta.url).pathname;
+const out = join(mkdtempSync(join(tmpdir(), "smcp-")), "dist");
+const bin = `${root}bin/static-mcp.mjs`;
+execFileSync("node", [bin, "build", `${root}test/fixture`, "--out", out], { stdio: "inherit" });
+const p = spawn("node", [bin, out]);
+let buf = ""; const waiting = new Map();
+p.stdout.on("data", (c) => { buf += c; let i; while ((i = buf.indexOf("\n")) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); waiting.get(m.id)?.(m); } });
+let n = 0;
+const rpc = (method, params) => new Promise((res) => { const id = ++n; waiting.set(id, res); p.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n"); });
+const call = async (name, args) => JSON.parse((await rpc("tools/call", { name, arguments: args })).result.content[0].text);
+
+await rpc("initialize", {});
+const tools = (await rpc("tools/list")).result.tools.map((t) => t.name);
+assert.deepEqual(tools.sort(), ["describe_dataset", "get_record", "list_datasets", "query_records"]);
+const a = await call("query_records", { dataset: "example", where: { level: "hard" }, limit: 10, seed: 1 });
+assert.equal(a.returned, 10); assert.ok(a.records.every((r) => r.level === "hard"));
+const b = await call("query_records", { dataset: "example", where: { level: "hard" }, limit: 10, seed: 1 });
+assert.deepEqual(a.records.map((r) => r.id), b.records.map((r) => r.id), "seed is repeatable");
+const ex = a.records.slice(0, 5).map((r) => r.id);
+const c = await call("query_records", { dataset: "example", where: { topic: "alpha" }, exclude_ids: ex, limit: 100 });
+assert.ok(c.records.every((r) => r.topic === "alpha" && !ex.includes(r.id)));
+assert.equal((await call("get_record", { dataset: "example", id: ex[0] })).id, ex[0]);
+console.log("ok");
+p.kill();

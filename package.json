@@ -1,0 +1,13 @@
+{
+  "name": "@static-mcp/server",
+  "version": "0.1.0",
+  "description": "Read-only MCP server over datasets published as static files (GitHub Pages), plus the build tool that makes them.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "static-mcp": "bin/static-mcp.mjs" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" },
+  "scripts": { "test": "node test/test.mjs" },
+  "repository": { "type": "git", "url": "git+https://github.com/static-mcp/static-mcp.git" }
+}
