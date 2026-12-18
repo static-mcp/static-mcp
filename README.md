@@ -41,3 +41,4 @@ Other CI jobs can update `data/` and commit; the cron and push rebuild the site.
 Not yet built: Markdown/SQLite dataset types.
 
     npm test
+# static-mcp
